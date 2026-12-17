@@ -1056,6 +1056,20 @@ $('#reset').addEventListener('click',()=>{
 
 /* ---------------- boot ---------------- */
 renderHome();
+go('home');
+
+/* Return to the passcode screen (like a real banking app) after the app has been in the background. */
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 120000) {
+    entered = ''; paintDots(); $('#lockMsg').textContent = '';
+    go('home');
+    lock.classList.remove('hidden');
+    requestAnimationFrame(() => lock.classList.remove('gone'));
+  }
+  hiddenAt = 0;
+});
 /* keep sheet buttons inside keypads from triggering the doc-level data-act handler */
 document.addEventListener('click', e=>{ if(e.target.closest('#sheet') && e.target.closest('[data-ok]')) closeSheet(); });
 
