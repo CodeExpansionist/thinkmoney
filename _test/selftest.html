@@ -97,6 +97,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log(false, 'exception: ' + e.message);
   }
 
+  try {
+    const w = f.contentWindow, doc = d;
+    const vw = w.innerWidth, vh = w.innerHeight;
+    const bar = doc.querySelector('#tabbar').getBoundingClientRect();
+    const hero = doc.querySelector('.hero').getBoundingClientRect();
+    const card = doc.querySelector('#cardVisual').getBoundingClientRect();
+    log(doc.scrollingElement.scrollWidth <= vw + 1, `no horizontal overflow (${doc.scrollingElement.scrollWidth} <= ${vw})`);
+    log(Math.abs(bar.bottom - vh) < 2, `tab bar sits on the bottom edge (${Math.round(bar.bottom)} / ${vh})`);
+    log(Math.abs(hero.width - (vw - 40)) < 2, `hero matches content width (${Math.round(hero.width)})`);
+    log(Math.abs(card.height / card.width - 1 / 1.586) < 0.02, `card keeps 1.586:1 ratio (${(card.width / card.height).toFixed(3)}:1)`);
+    const home = doc.querySelector('[data-view="home"]');
+    const padBottom = parseFloat(w.getComputedStyle(home).paddingBottom);
+    log(home.scrollHeight > vh && padBottom > 60, `home scrolls clear of the tab bar (content ${home.scrollHeight}px, pad ${Math.round(padBottom)}px)`);
+  } catch (e) {
+    log(false, 'layout check exception: ' + e.message);
+  }
+
   const fails = out.filter(l => l.startsWith('FAIL')).length;
   document.getElementById('out').textContent = out.join('\n') + '\n\n' + (fails ? fails + ' FAILED' : 'ALL PASSED');
 })();
