@@ -87,6 +87,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     click('[data-act="personal"]');
     await sleep(250);
     log(d.querySelector('#sheet').textContent.includes('134a Bethnal Green Road'), 'personal details show address');
+    log(d.querySelector('#sheet').textContent.includes('3 September 1988'), 'date of birth is 3 September 1988');
+    log(d.querySelector('#sheet').textContent.includes('Charles Adam Muuo'), 'account holder name shown');
     click('#sheet [data-close]');
     await sleep(320);
 
@@ -100,6 +102,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   try {
     const w = f.contentWindow, doc = d;
     const vw = w.innerWidth, vh = w.innerHeight;
+    const av = doc.querySelector('#me img');
+    log(!!av && av.complete && av.naturalWidth > 0, 'profile picture loads in the header');
     const bar = doc.querySelector('#tabbar').getBoundingClientRect();
     const hero = doc.querySelector('.hero').getBoundingClientRect();
     const card = doc.querySelector('#cardVisual').getBoundingClientRect();

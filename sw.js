@@ -4,6 +4,7 @@ const CORE = [
   'index.html',
   'manifest.webmanifest',
   'assets/thinkmoney-logo.png',
+  'assets/profile-400.jpg',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png'

@@ -100,7 +100,8 @@ img{display:block;max-width:100%}
 .iconbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;color:var(--navy)}
 .iconbtn:active{background:#E9F1F8}
 .iconbtn .pip{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--green);border:1.5px solid var(--bg)}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:2px}
+.avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:2px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #E3ECF4}
+.avatar img,.profile .big img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 
 #views{flex:1;position:relative;overflow:hidden}
 .view{
@@ -323,7 +324,7 @@ img{display:block;max-width:100%}
       <img class="brand" src="assets/thinkmoney-logo.png" alt="thinkmoney">
       <div class="top-actions">
         <button class="iconbtn" id="bell" aria-label="Notifications">@@bell@@<i class="pip"></i></button>
-        <button class="avatar" id="me" aria-label="Profile">CM</button>
+        <button class="avatar" id="me" aria-label="Profile"><img src="assets/profile-400.jpg" alt="Charles Adam Muuo"></button>
       </div>
     </header>
 
@@ -505,7 +506,7 @@ img{display:block;max-width:100%}
         <h1 class="h-title">More</h1>
 
         <div class="profile" style="margin-top:14px">
-          <div class="big">CM</div>
+          <div class="big" style="overflow:hidden"><img src="assets/profile-400.jpg" alt="Charles Adam Muuo"></div>
           <div>
             <h4>Charles Adam Muuo</h4>
             <p>Smart account · 39567892</p>
@@ -595,7 +596,7 @@ const SEED = {
   user:{
     name:'Charles Adam Muuo', first:'Charles', initials:'CM',
     address:'134a Bethnal Green Road\nLondon\nE2 6DG',
-    email:'charles.muuo@outlook.com', phone:'07700 900412', dob:'14 March 1991'
+    email:'charles.muuo@outlook.com', phone:'07700 900412', dob:'3 September 1988'
   },
   acct:{ sort:'04-00-04', number:'39567892', card:'4417', exp:'09/29', pin:'3941' },
   bal:{ avail:1725.60, bills:233.00 },
