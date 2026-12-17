@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F9FBFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="thinkmoney">
+<meta name="description" content="thinkmoney mobile banking demo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>thinkmoney</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#003057;
+  --navy-2:#0A3459;
+  --navy-3:#032642;
+  --green:#1D8752;
+  --green-700:#15653E;
+  --green-tint:#E7F3EC;
+  --peach:#FFB494;
+  --bg:#F9FBFF;
+  --surface:#FFFFFF;
+  --line:#E8EFF6;
+  --muted:#5C7A96;
+  --shadow:0 2px 12px rgba(0,48,87,.06);
+  --tab-h:64px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--navy)}
+body{
+  font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+img{display:block;max-width:100%}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.hidden{display:none!important}
+
+#app{
+  position:relative;height:100%;max-width:460px;margin:0 auto;
+  background:var(--bg);overflow:hidden;
+}
+@media (min-width:520px){
+  body{background:#EDF1F7}
+  #app{height:100%;box-shadow:0 0 60px rgba(0,48,87,.18)}
+}
+
+/* ---------- lock screen ---------- */
+#lock{
+  position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#F9FBFF 0%,#F1F6FB 100%);
+  padding:calc(var(--safe-t) + 26px) 26px calc(var(--safe-b) + 18px);
+  transition:opacity .32s ease,transform .32s ease;
+}
+#lock.gone{opacity:0;transform:scale(1.02);pointer-events:none}
+.lock-top{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.lock-logo{height:26px;width:auto;opacity:.95}
+.lock-hi{margin-top:26px;text-align:center}
+.lock-hi h2{margin:0;font-size:23px;font-weight:600;letter-spacing:-.4px}
+.lock-hi p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.dots{display:flex;gap:16px;justify-content:center;margin:30px 0 4px}
+.dot{width:13px;height:13px;border-radius:50%;border:1.6px solid #B9CADB;background:transparent;transition:all .14s ease}
+.dot.on{background:var(--navy);border-color:var(--navy);transform:scale(1.06)}
+.shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.lock-msg{text-align:center;font-size:12.5px;color:#C0504D;height:16px;margin-top:6px}
+.pad{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 22px;padding:0 22px}
+.key{
+  height:66px;border-radius:50%;font-size:25px;font-weight:500;color:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s ease,transform .08s ease;
+}
+.key:active{background:#E6EEF6;transform:scale(.97)}
+.key.ghost{font-size:14px;font-weight:600;color:var(--green)}
+.lock-foot{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:16px}
+.faceid{display:flex;align-items:center;gap:8px;color:var(--navy);font-size:14px;font-weight:600}
+.lock-note{font-size:11.5px;color:#93A9BE;letter-spacing:.1px}
+
+/* ---------- shell ---------- */
+#shell{height:100%;display:flex;flex-direction:column;opacity:1}
+#topbar{
+  position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(var(--safe-t) + 12px) 20px 10px;background:rgba(249,251,255,.92);
+  backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
+}
+#topbar .brand{height:20px;width:auto}
+.top-actions{display:flex;align-items:center;gap:6px}
+.iconbtn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;color:var(--navy)}
+.iconbtn:active{background:#E9F1F8}
+.iconbtn .pip{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--green);border:1.5px solid var(--bg)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:2px}
+
+#views{flex:1;position:relative;overflow:hidden}
+.view{
+  position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:4px 20px calc(var(--tab-h) + var(--safe-b) + 26px);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+}
+.view.active{opacity:1;transform:none;pointer-events:auto}
+
+/* ---------- typography bits ---------- */
+.hello{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.h-title{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.7px;margin:2px 0 0}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 10px}
+.sec h3{margin:0;font-size:16.5px;font-weight:600;letter-spacing:-.2px}
+.sec a{color:var(--green);font-size:13.5px;font-weight:600;text-decoration:none}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ---------- balance hero ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:22px;padding:20px 20px 16px;margin-top:14px;
+  background:radial-gradient(120% 120% at 88% 0%,#0B4674 0%,#003057 46%,#022B4C 100%);
+  color:#fff;box-shadow:0 12px 30px rgba(0,48,87,.20);
+}
+.hero:before{
+  content:"";position:absolute;width:230px;height:230px;right:-90px;top:-120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,180,148,.22),transparent 70%);
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between}
+.hero-label{font-size:12.5px;letter-spacing:.3px;color:rgba(255,255,255,.72)}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;
+  background:rgba(255,255,255,.13);color:#fff;border-radius:20px;padding:5px 10px;
+}
+.pill .d{width:6px;height:6px;border-radius:50%;background:var(--peach)}
+.balance{font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-1.8px;margin:10px 0 2px}
+.balance .dec{font-size:26px;letter-spacing:-.8px}
+.hero-sub{font-size:12.5px;color:rgba(255,255,255,.7)}
+.hero-split{display:flex;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.hero-split div{flex:1}
+.hero-split .k{font-size:11.5px;color:rgba(255,255,255,.66);margin-bottom:3px}
+.hero-split .v{font-size:17px;font-weight:600;letter-spacing:-.4px}
+
+/* ---------- quick actions ---------- */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.q{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+.q .bubble{
+  width:54px;height:54px;border-radius:18px;background:#fff;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;color:var(--green);border:1px solid #EFF4FA;
+}
+.q span{font-size:11.5px;font-weight:500;color:var(--navy)}
+.q:active .bubble{transform:scale(.96);background:#F4F9F6}
+
+/* ---------- card ---------- */
+.tmcard{
+  position:relative;border-radius:18px;padding:18px;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,#003057 0%,#063A63 58%,#022B4C 100%);
+  box-shadow:0 14px 28px rgba(0,48,87,.22);
+  aspect-ratio:1.586/1;display:flex;flex-direction:column;justify-content:space-between;
+  transition:filter .3s ease;
+}
+.tmcard:after{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:70%;height:150%;
+  background:radial-gradient(circle at 70% 30%,rgba(255,180,148,.20),transparent 62%);
+}
+.tmcard .row{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.tmcard .wordmark{height:17px;width:auto;filter:brightness(0) invert(1)}
+.chip{width:34px;height:25px;border-radius:6px;background:linear-gradient(135deg,#E8CF9B,#C8A45F 60%,#EBD9AE);position:relative;overflow:hidden}
+.chip:before,.chip:after{content:"";position:absolute;background:rgba(0,0,0,.18)}
+.chip:before{left:0;right:0;top:8px;height:1px}
+.chip:after{left:0;right:0;bottom:8px;height:1px}
+.tmcard .num{font-size:15px;letter-spacing:2.6px;font-weight:500;position:relative;z-index:2}
+.tmcard .foot{display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:2}
+.tmcard .who{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.tmcard .who b{display:block;font-size:12px;letter-spacing:.6px;color:#fff;font-weight:500;margin-top:3px;text-transform:none}
+.mc{display:flex}
+.mc i{width:20px;height:20px;border-radius:50%;background:#EB001B;opacity:.95}
+.mc i+i{background:#F79E1B;margin-left:-9px;mix-blend-mode:screen;opacity:.92}
+.tmcard.frozen{filter:saturate(.25) brightness(.92)}
+.frozen-tag{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3;
+  background:rgba(0,20,38,.35);font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;
+}
+.tmcard.frozen .frozen-tag{display:flex}
+
+/* ---------- progress / budget ---------- */
+.bar{height:8px;border-radius:6px;background:#E9F0F7;overflow:hidden;margin:10px 0 0}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1D8752,#31A56B)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.tile .k{font-size:11.5px;color:var(--muted);line-height:1.3}
+.tile .v{font-size:20px;font-weight:600;letter-spacing:-.7px;margin-top:6px}
+.tile .s{font-size:11px;color:var(--muted);margin-top:2px}
+.home-budget{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+
+/* ---------- transactions ---------- */
+.tx{
+  display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;text-align:left;
+  border-bottom:1px solid #F0F5FA;
+}
+.tx:last-child{border-bottom:0}
+.tx-ic{
+  width:42px;height:42px;border-radius:14px;background:var(--green-tint);color:var(--green);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.tx-ic.navy{background:#EDF3F9;color:var(--navy)}
+.tx-mid{flex:1;min-width:0}
+.tx-name{font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sub{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-amt{font-size:14.5px;font-weight:600;letter-spacing:-.2px;text-align:right;flex-shrink:0}
+.tx-amt.in{color:var(--green)}
+.day{font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#8CA3B8;margin:18px 0 2px}
+.list{background:#fff;border:1px solid var(--line);border-radius:18px;padding:2px 14px;box-shadow:var(--shadow)}
+
+/* ---------- buttons / rows ---------- */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;
+  border-radius:30px;background:var(--green);color:#fff;font-size:16px;font-weight:600;
+  transition:background .15s ease,transform .08s ease;
+}
+.btn:active{background:var(--green-700);transform:scale(.995)}
+.btn.ghost{background:#EAF3EE;color:var(--green-700)}
+.btn.navy{background:var(--navy)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.rowitem{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid #F0F5FA;width:100%;text-align:left}
+.rowitem:last-child{border-bottom:0}
+.rowitem .ri-ic{width:34px;height:34px;border-radius:11px;background:#EFF5FA;display:flex;align-items:center;justify-content:center;color:var(--navy);flex-shrink:0}
+.rowitem .ri-t{flex:1;font-size:14.5px;font-weight:500}
+.rowitem .ri-v{font-size:13px;color:var(--muted)}
+.chev{color:#A9BCCE;flex-shrink:0}
+
+/* ---------- tabbar ---------- */
+#tabbar{
+  position:relative;z-index:30;height:calc(var(--tab-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);background:rgba(255,255,255,.96);
+  backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-top:1px solid #E9EFF6;display:grid;grid-template-columns:repeat(5,1fr);
+}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#93A9BE;position:relative}
+.tab span{font-size:10.5px;font-weight:500;letter-spacing:.1px}
+.tab.active{color:var(--green)}
+.tab.active svg{transform:translateY(-1px)}
+.tab:after{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 3px 3px;background:transparent}
+.tab.active:after{background:var(--green)}
+
+/* ---------- sheet ---------- */
+#scrim{position:absolute;inset:0;background:rgba(0,25,45,.42);opacity:0;pointer-events:none;transition:opacity .24s ease;z-index:40}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:50;max-height:88%;
+  background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,48,87,.20);
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.85,.2,1);
+  display:flex;flex-direction:column;padding-bottom:var(--safe-b);
+}
+#sheet.on{transform:translateY(0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px;flex-shrink:0}
+.sheet-head h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.2px}
+.sheet-body{padding:4px 20px 22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.grab{width:38px;height:4px;border-radius:3px;background:#DCE6F0;margin:8px auto 0}
+
+/* keypad in sheet */
+.amount{font-size:42px;font-weight:600;letter-spacing:-1.6px;text-align:center;margin:12px 0 4px}
+.amount small{font-size:24px;color:#93A9BE}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.keypad .k{height:58px;border-radius:14px;font-size:23px;font-weight:500;background:#fff;border:1px solid var(--line)}
+.keypad .k:active{background:#E9F1F8}
+
+/* success */
+.success{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 4px 4px}
+.tick{width:74px;height:74px;border-radius:50%;background:var(--green-tint);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:14px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.success h4{margin:0;font-size:20px;font-weight:600}
+.success p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.success .bigamt{font-size:32px;font-weight:600;letter-spacing:-1.2px;margin:14px 0 2px}
+
+/* toast */
+#toast{
+  position:absolute;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 16px);transform:translate(-50%,14px);
+  background:var(--navy);color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:22px;
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:70;max-width:86%;text-align:center;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.profile{display:flex;align-items:center;gap:14px;padding:6px 0 2px}
+.profile .big{width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600}
+.profile h4{margin:0;font-size:17px;font-weight:600}
+.profile p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.addr{font-size:13px;color:var(--muted);line-height:1.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip2{font-size:12px;font-weight:500;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--navy)}
+.chip2.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--muted);margin-top:14px}
+.demo-tag{text-align:center;font-size:11px;color:#A7BACB;margin:26px 0 4px}
+.demo-tag a{color:#A7BACB}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- lock -->
+  <section id="lock" aria-label="Passcode">
+    <div class="lock-top">
+      <img class="lock-logo" src="assets/thinkmoney-logo.png" alt="thinkmoney">
+    </div>
+    <div class="lock-hi">
+      <h2>Welcome back, Charles</h2>
+      <p>Enter your passcode to continue</p>
+      <div class="dots" id="dots"></div>
+      <div class="lock-msg" id="lockMsg"></div>
+    </div>
+    <div class="pad" id="pad"></div>
+    <div class="lock-foot">
+      <button class="faceid" id="faceid">@@face@@ Unlock with Face ID</button>
+      <div class="lock-note">Demo passcode 1234</div>
+    </div>
+  </section>
+
+  <!-- app shell -->
+  <main id="shell">
+    <header id="topbar">
+      <img class="brand" src="assets/thinkmoney-logo.png" alt="thinkmoney">
+      <div class="top-actions">
+        <button class="iconbtn" id="bell" aria-label="Notifications">@@bell@@<i class="pip"></i></button>
+        <button class="avatar" id="me" aria-label="Profile">CM</button>
+      </div>
+    </header>
+
+    <div id="views">
+      <!-- HOME -->
+      <section class="view active" data-view="home">
+        <p class="hello">Good morning</p>
+        <h1 class="h-title">Charles</h1>
+
+        <div class="hero">
+          <div class="hero-top">
+            <span class="hero-label">Available to spend</span>
+            <span class="pill"><i class="d"></i>Smart account</span>
+          </div>
+          <div class="balance tnum" id="homeAvail">£1,725<span class="dec">.60</span></div>
+          <div class="hero-sub">Updated just now</div>
+          <div class="hero-split">
+            <div>
+              <div class="k">Set aside for bills</div>
+              <div class="v tnum" id="homeBills">£233.00</div>
+            </div>
+            <div>
+              <div class="k">Income this month</div>
+              <div class="v tnum">£1,234.50</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick">
+          <button class="q" data-go="pay"><span class="bubble">@@send@@</span><span>Pay</span></button>
+          <button class="q" data-act="move"><span class="bubble">@@swap@@</span><span>Move money</span></button>
+          <button class="q" data-act="add"><span class="bubble">@@plus@@</span><span>Add money</span></button>
+          <button class="q" data-go="cards"><span class="bubble">@@card@@</span><span>Card</span></button>
+        </div>
+
+        <div class="home-budget">
+          <div class="sec" style="margin:0 0 4px">
+            <h3>December budget</h3>
+            <a href="#" data-go="budget">View</a>
+          </div>
+          <div class="small muted">You're on track for December</div>
+          <div class="bar"><i style="width:34%"></i></div>
+          <div class="small muted" style="margin-top:6px">34% of your spend used</div>
+        </div>
+
+        <div class="sec">
+          <h3>Recent transactions</h3>
+          <a href="#" data-go="home" data-all="1">See all</a>
+        </div>
+        <div class="list" id="homeTx"></div>
+      </section>
+
+      <!-- BUDGET -->
+      <section class="view" data-view="budget">
+        <h1 class="h-title">SmartBudget</h1>
+        <p class="hello" style="margin-top:6px">Plan for the next 3 months</p>
+
+        <div class="chips">
+          <button class="chip2">Oct</button>
+          <button class="chip2">Nov</button>
+          <button class="chip2 on">Dec</button>
+        </div>
+
+        <div class="hero" style="margin-top:16px">
+          <div class="hero-label">Will be available to spend</div>
+          <div class="balance tnum" id="budAvail">£1,725.60</div>
+          <div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:34%"></i></div>
+          <div class="hero-split">
+            <div>
+              <div class="k">Will be set aside for bills</div>
+              <div class="v tnum" id="budBills">£233.00</div>
+            </div>
+            <div>
+              <div class="k">Status</div>
+              <div class="v" style="font-size:15px">On track</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec"><h3>Income</h3><a href="#" data-act="add">Add</a></div>
+        <div class="list">
+          <div class="tx">
+            <span class="tx-ic">@@bank@@</span>
+            <span class="tx-mid">
+              <span class="tx-name">Tesco payroll</span>
+              <span class="tx-sub">1 Dec · Credit</span>
+            </span>
+            <span class="tx-amt in tnum">+£1,234.50</span>
+          </div>
+          <div class="tx">
+            <span class="tx-ic navy">@@swap@@</span>
+            <span class="tx-mid">
+              <span class="tx-name">From bills account</span>
+              <span class="tx-sub">8 Dec · Transfer</span>
+            </span>
+            <span class="tx-amt in tnum">+£60.50</span>
+          </div>
+        </div>
+
+        <div class="sec"><h3>Bills going out</h3><a href="#" data-go="budget">Edit</a></div>
+        <div class="list" id="billTx"></div>
+      </section>
+
+      <!-- PAY -->
+      <section class="view" data-view="pay">
+        <h1 class="h-title">Pay</h1>
+        <p class="hello" style="margin-top:6px">Send money in seconds</p>
+
+        <button class="btn" style="margin-top:18px" data-act="newpayee">@@plus@@ Pay someone new</button>
+
+        <div class="sec"><h3>Saved payees</h3><a href="#" data-act="newpayee">Manage</a></div>
+        <div class="list" id="payees"></div>
+
+        <div class="sec"><h3>Scheduled</h3></div>
+        <div class="list">
+          <div class="rowitem">
+            <span class="ri-ic">@@repeat@@</span>
+            <span class="ri-t">Rent<small class="muted" style="display:block;font-weight:400;font-size:11.5px">£650.00 · 1st of each month</small></span>
+            <span class="ri-v">Next 1 Jan</span>
+          </div>
+        </div>
+
+        <div class="note">Payments usually arrive within seconds. New payees are checked with a one-time passcode.</div>
+      </section>
+
+      <!-- CARDS -->
+      <section class="view" data-view="cards">
+        <h1 class="h-title">Card</h1>
+        <p class="hello" style="margin-top:6px">Charles Adam Muuo · Mastercard</p>
+
+        <div style="margin-top:16px">
+          <div class="tmcard" id="cardVisual">
+            <div class="row">
+              <img class="wordmark" src="assets/thinkmoney-logo.png" alt="thinkmoney">
+              <div class="chip"></div>
+            </div>
+            <div class="num tnum">•••• •••• •••• 4417</div>
+            <div class="foot">
+              <div class="who">Card holder<b>Charles A Muuo</b></div>
+              <div style="text-align:right">
+                <div class="who">Expires<b>09/29</b></div>
+              </div>
+              <div class="mc"><i></i><i></i></div>
+            </div>
+            <div class="frozen-tag">Card frozen</div>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <button class="tile" style="text-align:left" data-act="freeze">
+            <div class="k">Freeze card</div>
+            <div class="v" id="freezeState" style="font-size:16px">Off</div>
+            <div class="s">Instantly block spending</div>
+          </button>
+          <button class="tile" style="text-align:left" data-act="pin">
+            <div class="k">View PIN</div>
+            <div class="v" style="font-size:16px">••••</div>
+            <div class="s">Hide after 10 seconds</div>
+          </button>
+        </div>
+
+        <div class="list" style="margin-top:12px">
+          <button class="rowitem" data-act="details">
+            <span class="ri-ic">@@card@@</span><span class="ri-t">Card details</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="wallet">
+            <span class="ri-ic">@@wallet@@</span><span class="ri-t">Add to Apple Wallet</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="spendlimit">
+            <span class="ri-ic">@@sliders@@</span><span class="ri-t">Contactless limit</span><span class="ri-v">£100</span><span class="chev">@@chev@@</span>
+          </button>
+        </div>
+
+        <div class="note">Card ending 4417 · Sort code 04-00-04 · Account 39567892</div>
+      </section>
+
+      <!-- MORE -->
+      <section class="view" data-view="more">
+        <h1 class="h-title">More</h1>
+
+        <div class="profile" style="margin-top:14px">
+          <div class="big">CM</div>
+          <div>
+            <h4>Charles Adam Muuo</h4>
+            <p>Smart account · 39567892</p>
+          </div>
+        </div>
+
+        <div class="list" style="margin-top:18px">
+          <button class="rowitem" data-act="personal">
+            <span class="ri-ic">@@user@@</span><span class="ri-t">Personal details</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="statements">
+            <span class="ri-ic">@@doc@@</span><span class="ri-t">Statements</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="notifications">
+            <span class="ri-ic">@@bell@@</span><span class="ri-t">Notifications</span><span class="ri-v">On</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="security">
+            <span class="ri-ic">@@lock@@</span><span class="ri-t">Security &amp; passcode</span><span class="chev">@@chev@@</span>
+          </button>
+          <button class="rowitem" data-act="help">
+            <span class="ri-ic">@@help@@</span><span class="ri-t">Help &amp; support</span><span class="chev">@@chev@@</span>
+          </button>
+        </div>
+
+        <button class="btn ghost" style="margin-top:20px" id="logout">@@logout@@ Log out</button>
+        <button class="rowitem" style="justify-content:center;border:0;margin-top:6px;color:var(--muted);font-size:12.5px" id="reset">Reset demo data</button>
+
+        <div class="demo-tag">Demo app · not affiliated with thinkmoney</div>
+      </section>
+    </div>
+
+    <nav id="tabbar">
+      <button class="tab active" data-tab="home">@@home@@<span>Home</span></button>
+      <button class="tab" data-tab="budget">@@chart@@<span>Budget</span></button>
+      <button class="tab" data-tab="pay">@@send@@<span>Pay</span></button>
+      <button class="tab" data-tab="cards">@@card@@<span>Card</span></button>
+      <button class="tab" data-tab="more">@@grid@@<span>More</span></button>
+    </nav>
+  </main>
+
+  <div id="scrim"></div>
+  <div id="sheet" role="dialog" aria-modal="true"></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ---------------- icons ---------------- */
+const I = {
+  home:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
+  chart:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>',
+  send:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-8-8-4z"/></svg>',
+  card:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg>',
+  grid:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="17.5" cy="6.5" r="2.2"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="17.5" cy="17.5" r="2.2"/></svg>',
+  bell:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 21h4"/></svg>',
+  plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  swap:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  face:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v.5M15 10v.5M9.5 15c.7.7 1.6 1 2.5 1s1.8-.3 2.5-1"/></svg>',
+  bank:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+  repeat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v2"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-2"/></svg>',
+  wallet:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 14.5h.01"/></svg>',
+  sliders:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h9M5 17h12"/></svg>',
+  user:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg>',
+  doc:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  lock:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  help:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4A2.5 2.5 0 0 1 14.4 10c0 1.7-2.4 2-2.4 3.6M12 17h.01"/></svg>',
+  logout:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  del:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3 12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg>',
+  tick:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+  cart:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M3 4h2l2.4 10.2h11.2L21 7H6"/></svg>',
+  cup:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 9h1.8a2.2 2.2 0 0 1 0 4.4H17M4 21h13"/></svg>',
+  train:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="12" rx="3"/><path d="M5 10h14M9 20l2-3M15 20l-2-3M9 7.5h.01M15 7.5h.01"/></svg>',
+  bag:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  bolt:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>',
+  drop:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10a6 6 0 0 1-12 0c0-3.8 6-10 6-10z"/></svg>',
+  phone:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>',
+  homebill:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>',
+  play:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8l5 3.2-5 3.2z"/></svg>',
+  car:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16v-3l2-5h10l2 5v3"/><rect x="3.5" y="13" width="17" height="4" rx="1.5"/><circle cx="7.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>'
+};
+Object.keys(I).forEach(k=>{ document.body.innerHTML = document.body.innerHTML.split('@@'+k+'@@').join(I[k]); });
+
+/* ---------------- data ---------------- */
+const SEED = {
+  user:{
+    name:'Charles Adam Muuo', first:'Charles', initials:'CM',
+    address:'134a Bethnal Green Road\nLondon\nE2 6DG',
+    email:'charles.muuo@outlook.com', phone:'07700 900412', dob:'14 March 1991'
+  },
+  acct:{ sort:'04-00-04', number:'39567892', card:'4417', exp:'09/29', pin:'3941' },
+  bal:{ avail:1725.60, bills:233.00 },
+  frozen:false,
+  payees:[
+    {id:'p1', name:'Amina Wanjiku', bank:'Barclays', last4:'4821', initials:'AW'},
+    {id:'p2', name:'Peter Muuo', bank:'Monzo', last4:'9032', initials:'PM'},
+    {id:'p3', name:'Grace Njeri', bank:'Lloyds', last4:'1177', initials:'GN'}
+  ],
+  tx:[
+    {id:'t1', d:'2026-12-17', t:'08:14', name:'Tesco Express', cat:'Groceries', amt:-8.42, ic:'cart', grp:'today'},
+    {id:'t2', d:'2026-12-17', t:'07:52', name:'TfL Travel Charge', cat:'Transport', amt:-2.80, ic:'train', grp:'today'},
+    {id:'t3', d:'2026-12-16', t:'12:31', name:'Pret A Manger', cat:'Eating out', amt:-4.85, ic:'cup', grp:'yday'},
+    {id:'t4', d:'2026-12-16', t:'19:04', name:'Amazon.co.uk', cat:'Shopping', amt:-24.99, ic:'bag', grp:'yday'},
+    {id:'t5', d:'2026-12-15', t:'00:03', name:'Tesco payroll', cat:'Income', amt:1234.50, ic:'bank', grp:'later'},
+    {id:'t6', d:'2026-12-15', t:'09:20', name:'British Gas', cat:'Bills', amt:-64.20, ic:'bolt', grp:'later', bill:true},
+    {id:'t7', d:'2026-12-14', t:'20:11', name:'Deliveroo', cat:'Eating out', amt:-18.60, ic:'bag', grp:'later'},
+    {id:'t8', d:'2026-12-14', t:'06:02', name:'Spotify', cat:'Entertainment', amt:-11.99, ic:'play', grp:'later'},
+    {id:'t9', d:'2026-12-13', t:'11:45', name:'Boots', cat:'Health', amt:-12.45, ic:'bag', grp:'later'},
+    {id:'t10', d:'2026-12-13', t:'17:28', name:'ASDA', cat:'Groceries', amt:-42.10, ic:'cart', grp:'later'},
+    {id:'t11', d:'2026-12-12', t:'10:00', name:'Vodafone', cat:'Bills', amt:-22.00, ic:'phone', grp:'later', bill:true},
+    {id:'t12', d:'2026-12-12', t:'22:37', name:'Uber', cat:'Transport', amt:-9.30, ic:'car', grp:'later'},
+    {id:'t13', d:'2026-12-11', t:'08:58', name:'Costa Coffee', cat:'Eating out', amt:-3.65, ic:'cup', grp:'later'},
+    {id:'t14', d:'2026-12-10', t:'10:00', name:'Council Tax', cat:'Bills', amt:-108.65, ic:'homebill', grp:'later', bill:true},
+    {id:'t15', d:'2026-12-09', t:'18:12', name:"Sainsbury's", cat:'Groceries', amt:-31.72, ic:'cart', grp:'later'},
+    {id:'t16', d:'2026-12-07', t:'10:00', name:'Thames Water', cat:'Bills', amt:-38.15, ic:'drop', grp:'later', bill:true},
+    {id:'t17', d:'2026-12-06', t:'15:40', name:'JD Sports', cat:'Shopping', amt:-54.99, ic:'bag', grp:'later'},
+    {id:'t18', d:'2026-12-01', t:'00:03', name:'Tesco payroll', cat:'Income', amt:1234.50, ic:'bank', grp:'later'}
+  ]
+};
+let state;
+try{ state = JSON.parse(localStorage.getItem('tm.demo.v1')) }catch(e){}
+if(!state || !state.tx) state = JSON.parse(JSON.stringify(SEED));
+const save = ()=>{ try{ localStorage.setItem('tm.demo.v1', JSON.stringify(state)) }catch(e){} };
+
+/* ---------------- helpers ---------------- */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const money = n=> (n<0?'-':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const moneyParts = n=>{
+  const s = Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2});
+  const [whole,dec] = s.split('.');
+  return [whole,dec];
+};
+const dayLabel = grp => grp==='today'?'Today':grp==='yday'?'Yesterday':grp;
+const catIcon = t => I[t.ic] || I.cart;
+
+/* ---------------- lock ---------------- */
+let entered = '';
+const dotsEl = $('#dots');
+dotsEl.innerHTML = '<i class="dot"></i>'.repeat(4);
+const padEl = $('#pad');
+['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{
+  const b = document.createElement('button');
+  b.className='key'+(k===''?' ghost':'');
+  if(k===''){ b.textContent=''; b.disabled=true; }
+  else if(k==='del'){ b.innerHTML = I.del; }
+  else b.textContent = k;
+  b.addEventListener('click',()=>press(k));
+  padEl.appendChild(b);
+});
+function press(k){
+  if(k==='del'){ entered=entered.slice(0,-1); }
+  else if(entered.length<4){ entered+=k; }
+  paintDots();
+  if(entered.length===4) setTimeout(checkPin,140);
+}
+function paintDots(){
+  $$('#dots .dot').forEach((d,i)=>d.classList.toggle('on', i<entered.length));
+}
+function checkPin(){
+  if(entered==='1234'){ unlock(); }
+  else{
+    lock.classList.add('shake');
+    $('#lockMsg').textContent='Incorrect passcode, try again';
+    setTimeout(()=>{ lock.classList.remove('shake'); entered=''; paintDots(); }, 420);
+    setTimeout(()=>{ $('#lockMsg').textContent=''; }, 1800);
+  }
+}
+const lock = $('#lock');
+function unlock(){
+  lock.classList.add('gone');
+  setTimeout(()=>lock.classList.add('hidden'), 360);
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+$('#faceid').addEventListener('click',()=>{
+  $('#lockMsg').textContent='Recognising face…';
+  setTimeout(()=>{ $('#lockMsg').textContent=''; entered=''; paintDots(); unlock(); }, 700);
+});
+
+/* ---------------- navigation ---------------- */
+function go(name){
+  $$('.view').forEach(v=>v.classList.toggle('active', v.dataset.view===name));
+  $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  const v = $('.view.active'); if(v) v.scrollTop = 0;
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-go]');
+  if(g){ e.preventDefault(); go(g.dataset.go); }
+  const a = e.target.closest('[data-act]');
+  if(a){ e.preventDefault(); act(a.dataset.act); }
+});
+$('#me').addEventListener('click',()=>go('more'));
+$('#bell').addEventListener('click',()=>sheet(`<div class="sheet-head"><h3>Notifications</h3><button class="iconbtn" data-close>${I.close}</button></div>
+  <div class="sheet-body">
+    <div class="list" style="padding:0 14px">
+      <div class="rowitem"><span class="ri-ic">${I.bank}</span><span class="ri-t">Money received<small class="muted" style="display:block;font-weight:400;font-size:11.5px">Tesco payroll · +£1,234.50 · 15 Dec</small></span></div>
+      <div class="rowitem"><span class="ri-ic">${I.card}</span><span class="ri-t">Card payment<small class="muted" style="display:block;font-weight:400;font-size:11.5px">Tesco Express · -£8.42 · today 08:14</small></span></div>
+      <div class="rowitem"><span class="ri-ic">${I.bolt}</span><span class="ri-t">Bill paid<small class="muted" style="display:block;font-weight:400;font-size:11.5px">British Gas · -£64.20 · 15 Dec</small></span></div>
+    </div>
+  </div>`));
+
+/* ---------------- home render ---------------- */
+function txRow(t, showDay){
+  const row = document.createElement('button');
+  row.className='tx';
+  const sign = t.amt>0?'+':'';
+  row.innerHTML = `
+    <span class="tx-ic ${t.amt>0?'':'navy'}">${catIcon(t)}</span>
+    <span class="tx-mid">
+      <span class="tx-name">${t.name}</span>
+      <span class="tx-sub">${t.cat} · ${t.t}</span>
+    </span>
+    <span class="tx-amt ${t.amt>0?'in':''} tnum">${sign}${money(t.amt).replace('-','')}</span>`;
+  row.addEventListener('click',()=>txDetail(t));
+  return row;
+}
+function renderHome(){
+  const [w,d] = moneyParts(state.bal.avail);
+  $('#homeAvail').innerHTML = `£${w}<span class="dec">.${d}</span>`;
+  $('#homeBills').textContent = money(state.bal.bills);
+  $('#budAvail').textContent = money(state.bal.avail);
+  $('#budBills').textContent = money(state.bal.bills);
+
+  const box = $('#homeTx'); box.innerHTML='';
+  const recent = state.tx.filter(t=>!t.bill).slice(0,5);
+  recent.forEach(t=>box.appendChild(txRow(t)));
+
+  const bills = $('#billTx'); bills.innerHTML='';
+  state.tx.filter(t=>t.bill).forEach(t=>bills.appendChild(txRow(t)));
+
+  const pl = $('#payees'); pl.innerHTML='';
+  state.payees.forEach(p=>{
+    const b=document.createElement('button'); b.className='rowitem';
+    b.innerHTML = `<span class="ri-ic" style="background:#EAF3EE;color:var(--green);font-size:12px;font-weight:600">${p.initials}</span>
+      <span class="ri-t">${p.name}<small class="muted" style="display:block;font-weight:400;font-size:11.5px">${p.bank} · ••${p.last4}</small></span>
+      <span class="chev">${I.chev}</span>`;
+    b.addEventListener('click',()=>payTo(p));
+    pl.appendChild(b);
+  });
+
+  $('#cardVisual').classList.toggle('frozen', !!state.frozen);
+  $('#freezeState').textContent = state.frozen?'On':'Off';
+}
+
+/* ---------------- sheet plumbing ---------------- */
+const scrim = $('#scrim'), sheetEl = $('#sheet');
+function sheet(html, opts={}){
+  sheetEl.innerHTML = html;
+  sheetEl.classList.add('on'); scrim.classList.add('on');
+  $$('[data-close]',sheetEl).forEach(b=>b.addEventListener('click',closeSheet));
+  if(opts.after) opts.after(sheetEl);
+}
+function closeSheet(){
+  sheetEl.classList.remove('on'); scrim.classList.remove('on');
+  setTimeout(()=>{ if(!sheetEl.classList.contains('on')) sheetEl.innerHTML=''; }, 320);
+}
+scrim.addEventListener('click',closeSheet);
+
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),1900);
+}
+function head(title, right=''){
+  return `<div class="grab"></div><div class="sheet-head"><h3>${title}</h3>
+    <button class="iconbtn" data-close>${right || I.close}</button></div>`;
+}
+function kp(displayId){
+  let s='0';
+  const keys=['1','2','3','4','5','6','7','8','9','.','0','del'];
+  const html = `<div class="amount tnum" id="${displayId}">£0<span class="dec">.00</span></div>
+    <div class="keypad">${keys.map(k=>`<button class="k" data-k="${k}">${k==='del'?I.del:k}</button>`).join('')}</div>`;
+  return html;
+}
+function wireKp(root, displayId, onChange){
+  let raw='';
+  const paint=()=>{
+    const val = parseFloat(raw||'0');
+    const [w,d] = moneyParts(isNaN(val)?0:val);
+    const el = $('#'+displayId); if(!el) return;
+    el.innerHTML = `£${w}<span class="dec">.${d}</span>`;
+    if(onChange) onChange(isNaN(val)?0:val);
+  };
+  $$('[data-k]',root).forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k;
+    if(k==='del') raw = raw.slice(0,-1);
+    else if(k==='.'){ if(!raw.includes('.')) raw += (raw?'.':'0.'); }
+    else{
+      const dot = raw.indexOf('.');
+      if(dot>-1 && raw.length-dot>2) return;
+      if(!raw && k==='0') return;
+      raw += k;
+    }
+    paint();
+  }));
+  paint();
+}
+
+/* ---------------- flows ---------------- */
+function payTo(p){
+  sheet(`${head('Pay '+p.name)}
+    <div class="sheet-body">
+      <div class="small muted" style="text-align:center;margin-top:-4px">${p.bank} · Sort code 20-71-64 · ••${p.last4}</div>
+      ${kp('payAmt')}
+      <button class="btn" style="margin-top:18px" id="payNext" disabled>Continue</button>
+      <div class="note">Payments are usually instant. We'll check it's you with Face ID.</div>
+    </div>`,{after(root){
+      let amt=0;
+      wireKp(root,'payAmt',v=>{ amt=v; $('#payNext',root).disabled = v<=0; });
+      $('#payNext',root).addEventListener('click',()=>confirmPay(p,amt));
+    }});
+}
+function confirmPay(p, amt){
+  sheet(`${head('Confirm payment')}
+    <div class="sheet-body">
+      <div class="tile" style="margin-top:6px">
+        <div class="k">To</div><div class="v" style="font-size:16px">${p.name}</div>
+        <div class="s">${p.bank} · ••${p.last4}</div>
+      </div>
+      <div class="tile" style="margin-top:10px">
+        <div class="k">Amount</div><div class="v tnum">${money(amt)}</div>
+        <div class="s">From Smart account · 39567892</div>
+      </div>
+      <button class="btn" style="margin-top:18px" id="payGo">Pay ${money(amt)}</button>
+      <button class="btn ghost" style="margin-top:10px" data-close>Cancel</button>
+    </div>`,{after(root){
+      $('#payGo',root).addEventListener('click',()=>{
+        doPay(p,amt);
+      });
+    }});
+}
+function doPay(p, amt){
+  if(amt>state.bal.avail){ toast('Not enough available to spend'); return; }
+  state.bal.avail = Math.round((state.bal.avail-amt)*100)/100;
+  state.tx.unshift({id:'x'+Date.now(), d:'2026-12-17', t:nowTime(), name:'Sent to '+p.name.split(' ')[0], cat:'Payment', amt:-amt, ic:'send', grp:'today'});
+  save(); renderHome();
+  sheet(`${head('Payment sent')}
+    <div class="sheet-body">
+      <div class="success">
+        <div class="tick">${I.tick}</div>
+        <h4>Payment sent</h4>
+        <div class="bigamt tnum">${money(amt)}</div>
+        <p>to ${p.name} · ${p.bank} ••${p.last4}</p>
+        <p class="small" style="margin-top:10px">Reference: TM${Math.floor(Math.random()*90000+10000)}</p>
+        <button class="btn" style="margin-top:22px" data-close>Done</button>
+      </div>
+    </div>`);
+  if(navigator.vibrate) navigator.vibrate([10,30,10]);
+}
+function nowTime(){
+  const d=new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+function txDetail(t){
+  sheet(`${head('Transaction')}
+    <div class="sheet-body">
+      <div style="text-align:center;margin:4px 0 14px">
+        <div class="tx-ic" style="margin:0 auto 10px;width:54px;height:54px;border-radius:18px">${catIcon(t)}</div>
+        <div style="font-size:19px;font-weight:600">${t.name}</div>
+        <div class="tnum" style="font-size:30px;font-weight:600;letter-spacing:-1px;margin-top:6px;color:${t.amt>0?'var(--green)':'var(--navy)'}">${t.amt>0?'+':''}${money(t.amt).replace('-','')}</div>
+        <div class="small muted" style="margin-top:2px">${fmtDate(t.d)} · ${t.t}</div>
+      </div>
+      <div class="list" style="padding:0 14px">
+        <div class="rowitem"><span class="ri-t muted">Category</span><span class="ri-v">${t.cat}</span></div>
+        <div class="rowitem"><span class="ri-t muted">Account</span><span class="ri-v">Smart account · 39567892</span></div>
+        <div class="rowitem"><span class="ri-t muted">Card</span><span class="ri-v">•••• 4417</span></div>
+        <div class="rowitem"><span class="ri-t muted">Status</span><span class="ri-v" style="color:var(--green);font-weight:600">Completed</span></div>
+      </div>
+      <button class="btn ghost" style="margin-top:16px" data-close>Something wrong? Get help</button>
+    </div>`);
+}
+function fmtDate(iso){
+  const d=new Date(iso+'T12:00:00');
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function act(a){
+  if(a==='newpayee'){
+    sheet(`${head('New payee')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-t muted">Name</span><span class="ri-v">Ade Balogun</span></div>
+          <div class="rowitem"><span class="ri-t muted">Sort code</span><span class="ri-v">23-14-70</span></div>
+          <div class="rowitem"><span class="ri-t muted">Account</span><span class="ri-v">70214588</span></div>
+        </div>
+        <button class="btn" style="margin-top:16px" data-close>Save payee</button>
+      </div>`);
+    return;
+  }
+  if(a==='move'){
+    sheet(`${head('Move money')}
+      <div class="sheet-body">
+        <div class="small muted">Between your accounts</div>
+        <div class="tiles">
+          <div class="tile"><div class="k">Available to spend</div><div class="v tnum">${money(state.bal.avail)}</div></div>
+          <div class="tile"><div class="k">Set aside for bills</div><div class="v tnum">${money(state.bal.bills)}</div></div>
+        </div>
+        ${kp('moveAmt')}
+        <button class="btn" style="margin-top:16px" id="moveGo" disabled>Move to bills account</button>
+      </div>`,{after(root){
+        let amt=0;
+        wireKp(root,'moveAmt',v=>{amt=v; $('#moveGo',root).disabled=v<=0;});
+        $('#moveGo',root).addEventListener('click',()=>{
+          if(amt>state.bal.avail){ toast('Not enough available to spend'); return; }
+          state.bal.avail=Math.round((state.bal.avail-amt)*100)/100;
+          state.bal.bills=Math.round((state.bal.bills+amt)*100)/100;
+          save(); renderHome(); closeSheet(); toast('Moved '+money(amt)+' to bills');
+        });
+      }});
+    return;
+  }
+  if(a==='add'){
+    sheet(`${head('Add money')}
+      <div class="sheet-body">
+        <div class="small muted">Top up your Smart account</div>
+        <div class="list" style="margin-top:10px;padding:0 14px">
+          <div class="rowitem"><span class="ri-ic">${I.bank}</span><span class="ri-t">Bank transfer<small class="muted" style="display:block;font-weight:400;font-size:11.5px">Sort 04-00-04 · 39567892</small></span></div>
+          <div class="rowitem"><span class="ri-ic">${I.card}</span><span class="ri-t">Debit card<small class="muted" style="display:block;font-weight:400;font-size:11.5px">Visa •• 1882</small></span></div>
+          <div class="rowitem"><span class="ri-ic">${I.store || I.cart}</span><span class="ri-t">PayPoint<small class="muted" style="display:block;font-weight:400;font-size:11.5px">Cash at any PayPoint store</small></span></div>
+        </div>
+        <button class="btn" style="margin-top:16px" data-close>Done</button>
+      </div>`);
+    return;
+  }
+  if(a==='freeze'){
+    state.frozen=!state.frozen; save(); renderHome();
+    toast(state.frozen?'Card frozen':'Card unfrozen');
+    return;
+  }
+  if(a==='pin'){
+    sheet(`${head('Your PIN')}
+      <div class="sheet-body">
+        <div style="text-align:center;padding:8px 0 4px">
+          <div class="small muted">Card ending 4417</div>
+          <div class="tnum" style="font-size:38px;font-weight:600;letter-spacing:10px;margin:12px 0 4px" id="pinVal">••••</div>
+          <div class="small muted" id="pinNote">Tap to reveal · hides in 10 seconds</div>
+        </div>
+        <button class="btn ghost" style="margin-top:14px" id="revealPin">Show PIN</button>
+      </div>`,{after(root){
+        $('#revealPin',root).addEventListener('click',()=>{
+          $('#pinVal').textContent = state.acct.pin;
+          $('#pinNote').textContent = 'Hiding in 10 seconds';
+          let n=10; const iv=setInterval(()=>{ n--; if(n<=0){clearInterval(iv); const p=$('#pinVal'); if(p) p.textContent='••••'; const note=$('#pinNote'); if(note) note.textContent='Tap to reveal · hides in 10 seconds';} },1000);
+        });
+      }});
+    return;
+  }
+  if(a==='details'){
+    sheet(`${head('Card details')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-t muted">Name</span><span class="ri-v">Charles A Muuo</span></div>
+          <div class="rowitem"><span class="ri-t muted">Number</span><span class="ri-v tnum">4417 •••• •••• 2884</span></div>
+          <div class="rowitem"><span class="ri-t muted">Expiry</span><span class="ri-v">09/29</span></div>
+          <div class="rowitem"><span class="ri-t muted">CVC</span><span class="ri-v">•••</span></div>
+        </div>
+        <button class="btn ghost" style="margin-top:16px" data-close>Done</button>
+      </div>`);
+    return;
+  }
+  if(a==='wallet'){
+    toast('Card added to Apple Wallet');
+    return;
+  }
+  if(a==='spendlimit'){
+    sheet(`${head('Contactless limit')}
+      <div class="sheet-body">
+        <div class="small muted">Set how much you can tap to pay in one go.</div>
+        <div class="chips" style="margin-top:14px">
+          ${['£30','£50','£100','£150'].map(v=>`<button class="chip2 ${v==='£100'?'on':''}">${v}</button>`).join('')}
+        </div>
+        <button class="btn" style="margin-top:18px" data-close data-ok>Save</button>
+      </div>`);
+    return;
+  }
+  if(a==='personal'){
+    sheet(`${head('Personal details')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-t muted">Name</span><span class="ri-v" style="text-align:right">Charles Adam Muuo</span></div>
+          <div class="rowitem"><span class="ri-t muted">Address</span><span class="ri-v" style="text-align:right;max-width:60%">134a Bethnal Green Road<br>London<br>E2 6DG</span></div>
+          <div class="rowitem"><span class="ri-t muted">Email</span><span class="ri-v">${state.user.email}</span></div>
+          <div class="rowitem"><span class="ri-t muted">Mobile</span><span class="ri-v">${state.user.phone}</span></div>
+          <div class="rowitem"><span class="ri-t muted">Date of birth</span><span class="ri-v">${state.user.dob}</span></div>
+        </div>
+        <button class="btn ghost" style="margin-top:16px" data-close>Close</button>
+      </div>`);
+    return;
+  }
+  if(a==='statements'){
+    sheet(`${head('Statements')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          ${['November 2026','October 2026','September 2026'].map(m=>`<div class="rowitem"><span class="ri-ic">${I.doc}</span><span class="ri-t">${m}</span><span class="ri-v">PDF</span></div>`).join('')}
+        </div>
+        <div class="note">Statements are ready on the 1st of each month.</div>
+      </div>`);
+    return;
+  }
+  if(a==='notifications'){
+    sheet(`${head('Notifications')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-t">Card payments</span><span class="ri-v" style="color:var(--green);font-weight:600">On</span></div>
+          <div class="rowitem"><span class="ri-t">Money in</span><span class="ri-v" style="color:var(--green);font-weight:600">On</span></div>
+          <div class="rowitem"><span class="ri-t">Bills due</span><span class="ri-v" style="color:var(--green);font-weight:600">On</span></div>
+          <div class="rowitem"><span class="ri-t">Marketing</span><span class="ri-v">Off</span></div>
+        </div>
+        <button class="btn" style="margin-top:16px" data-close>Save</button>
+      </div>`);
+    return;
+  }
+  if(a==='security'){
+    sheet(`${head('Security')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-t">Passcode</span><span class="ri-v">4 digits</span></div>
+          <div class="rowitem"><span class="ri-t">Face ID</span><span class="ri-v" style="color:var(--green);font-weight:600">On</span></div>
+          <div class="rowitem"><span class="ri-t">One-time passcodes</span><span class="ri-v" style="color:var(--green);font-weight:600">On</span></div>
+        </div>
+        <button class="btn ghost" style="margin-top:16px" data-close>Done</button>
+      </div>`);
+    return;
+  }
+  if(a==='help'){
+    sheet(`${head('Help & support')}
+      <div class="sheet-body">
+        <div class="list" style="padding:0 14px">
+          <div class="rowitem"><span class="ri-ic">${I.chat || I.help}</span><span class="ri-t">Chat to us<small class="muted" style="display:block;font-weight:400;font-size:11.5px">7am–10pm, every day</small></span></div>
+          <div class="rowitem"><span class="ri-ic">${I.phone}</span><span class="ri-t">Call 0345 111 0666<small class="muted" style="display:block;font-weight:400;font-size:11.5px">24/7</small></span></div>
+          <div class="rowitem"><span class="ri-ic">${I.doc}</span><span class="ri-t">FAQs and guides</span></div>
+        </div>
+        <button class="btn ghost" style="margin-top:16px" data-close>Close</button>
+      </div>`);
+    return;
+  }
+}
+
+$('#logout').addEventListener('click',()=>{
+  entered=''; paintDots(); $('#lockMsg').textContent='';
+  lock.classList.remove('hidden');
+  requestAnimationFrame(()=>lock.classList.remove('gone'));
+});
+$('#reset').addEventListener('click',()=>{
+  state = JSON.parse(JSON.stringify(SEED)); save(); renderHome(); toast('Demo data reset');
+});
+
+/* ---------------- boot ---------------- */
+renderHome();
+/* keep sheet buttons inside keypads from triggering the doc-level data-act handler */
+document.addEventListener('click', e=>{ if(e.target.closest('#sheet') && e.target.closest('[data-ok]')) closeSheet(); });
+
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
