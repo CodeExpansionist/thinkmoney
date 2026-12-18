@@ -1,4 +1,4 @@
-const CACHE = 'tm-demo-v2';
+const CACHE = 'tm-demo-v4';
 const CORE = [
   './',
   'index.html',
