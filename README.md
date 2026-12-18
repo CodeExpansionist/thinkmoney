@@ -12,7 +12,7 @@ added to an iPhone home screen with a real icon (Safari → Share → Add to Hom
 
 `index.html` at the root is the thinkmoney-parity build:
 
-- Onboarding ("Welcome to Smart account"), passcode lock, Face ID unlock
+- Passcode lock (Face ID unlock); the onboarding intro is built but skipped so the app opens straight on the passcode
 - Home: green **Available to spend** + navy **Set aside for bills** pots, budget card, transactions with See all
 - SmartBudget: add / edit / remove income and bills; the pots move with the plan; 3-month outlook
 - Pay: payee search, recents, saved payees, standing orders, Direct Debits
@@ -33,7 +33,7 @@ added to an iPhone home screen with a real icon (Safari → Share → Add to Hom
 | `icons/` | Home-screen / maskable icons derived from the App Store artwork |
 | `_test/selftest.html` | Headless self-test for v1 (kept for reference) |
 | `_test/selftest2.html` | Headless self-test for v2 |
-| `_test/selftest3.html` | Headless self-test for v3 (39 checks) |
+| `_test/selftest3.html` | Headless self-test for v3 (37 checks) |
 | `_test/shot-*.cjs` | Playwright screenshot helpers used for the side-by-side comparisons |
 | `_archive/` | v1 and v2 sources, kept for comparison |
 | `_v2/`, `_v3/` | Earlier deployed copies (still served on GitHub Pages) |

@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>v3 selftest</title>
 <body style="font:14px monospace">
-<iframe id="f" src="../_v3/index.html" style="width:390px;height:844px;border:0"></iframe>
+<iframe id="f" src="../index.html" style="width:390px;height:844px;border:0"></iframe>
 <pre id="out">running…</pre>
 <script>
 const out = [];
@@ -17,13 +17,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const val = sel => (d.querySelector(sel)?.textContent || '').replace(/\s/g, '');
   const num = sel => parseFloat((d.querySelector(sel)?.textContent || '').replace(/[^0-9.-]/g, ''));
   try {
-    // onboarding
-    log(!d.querySelector('#onboard').classList.contains('hidden'), 'onboarding shows on first run');
-    click('#obNext'); await sleep(150); click('#obNext'); await sleep(150);
-    log(d.querySelector('#obNext').textContent === 'Get started', 'third onboarding step is the last');
-    click('#obNext'); await sleep(500);
-    log(d.querySelector('#onboard').classList.contains('hidden'), 'onboarding closes');
-    log(!!d.querySelector('#lock'), 'lock screen next');
+    // straight to the passcode, no onboarding
+    log(d.querySelector('#onboard').classList.contains('hidden'), 'onboarding hidden on first run');
+    log(!!d.querySelector('#lock') && !d.querySelector('#lock').classList.contains('hidden'), 'passcode screen is first');
 
     // passcode
     const nums = () => [...d.querySelectorAll('#pad .key')].filter(b => /^[0-9]$/.test(b.textContent.trim()));
