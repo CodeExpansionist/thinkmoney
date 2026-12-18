@@ -1,0 +1,26 @@
+const { chromium } = require('/Users/jamesharden/.codex/vendor/playwright/node_modules/playwright');
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text()); });
+  page.on('pageerror', e => console.log('PAGEERROR', e.message));
+  await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
+  await page.goto('http://127.0.0.1:8791/_v3/', { waitUntil: 'networkidle' }); await page.waitForTimeout(600);
+  await page.locator('#obNext').click(); await page.waitForTimeout(150);
+  await page.locator('#obNext').click(); await page.waitForTimeout(150);
+  await page.locator('#obNext').click(); await page.waitForTimeout(500);
+  for (const k of ['1','2','3','4']) await page.locator('#pad .key', { hasText: new RegExp(`^${k}$`) }).first().click();
+  await page.waitForTimeout(1400);
+  await page.locator('#sheet #app').click(); await page.waitForTimeout(900);
+  await page.locator('.tab[data-tab="budget"]').click(); await page.waitForTimeout(200);
+  await page.locator('#seg button[data-seg="bills"]').click(); await page.waitForTimeout(200);
+  const st = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('tm.demo.v3')), txt: document.querySelector('#budBills').textContent }));
+  console.log('BEFORE bills pot:', st.txt, 'bal', st.s.bal, 'setAside', st.s.setAside, 'bills', st.s.bills.map(b=>b.amt), 'so', st.s.so.map(o=>o.amt));
+  await page.locator('#segAdd').click(); await page.waitForTimeout(300);
+  await page.locator('#fName').fill('Netflix'); await page.locator('#fAmt').fill('10.99'); await page.locator('#fDay').fill('20');
+  await page.locator('#fSave').click(); await page.waitForTimeout(400);
+  const st2 = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('tm.demo.v3')), txt: document.querySelector('#budBills').textContent }));
+  console.log('AFTER bills pot:', st2.txt, 'bal', st2.s.bal, 'setAside', st2.s.setAside, 'bills', st2.s.bills.map(b=>b.amt));
+  await browser.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

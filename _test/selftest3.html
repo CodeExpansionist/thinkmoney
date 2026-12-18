@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>v3 selftest</title>
+<body style="font:14px monospace">
+<iframe id="f" src="../_v3/index.html" style="width:390px;height:844px;border:0"></iframe>
+<pre id="out">running…</pre>
+<script>
+const out = [];
+const log = (ok, msg) => out.push((ok ? 'PASS ' : 'FAIL ') + msg);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const f = document.getElementById('f');
+  await new Promise(r => f.addEventListener('load', r, { once: true }));
+  await sleep(600);
+  const d = f.contentDocument;
+  const click = sel => { const el = d.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
+  const val = sel => (d.querySelector(sel)?.textContent || '').replace(/\s/g, '');
+  const num = sel => parseFloat((d.querySelector(sel)?.textContent || '').replace(/[^0-9.-]/g, ''));
+  try {
+    // onboarding
+    log(!d.querySelector('#onboard').classList.contains('hidden'), 'onboarding shows on first run');
+    click('#obNext'); await sleep(150); click('#obNext'); await sleep(150);
+    log(d.querySelector('#obNext').textContent === 'Get started', 'third onboarding step is the last');
+    click('#obNext'); await sleep(500);
+    log(d.querySelector('#onboard').classList.contains('hidden'), 'onboarding closes');
+    log(!!d.querySelector('#lock'), 'lock screen next');
+
+    // passcode
+    const nums = () => [...d.querySelectorAll('#pad .key')].filter(b => /^[0-9]$/.test(b.textContent.trim()));
+    '1234'.split('').forEach(n => nums().find(b => b.textContent.trim() === n).click());
+    await sleep(1500);
+    log(d.querySelector('#sheet').textContent.includes('Approve payment'), 'pending payment asks for approval');
+    click('#sheet #app'); await sleep(1200);
+    log(val('#homeAvail') === '£1,712.75', 'approval deducts from available (got ' + val('#homeAvail') + ')');
+    log(Math.abs(num('#homeBills') - 233.00) < 0.01, 'bills pot untouched by card spending');
+    log(d.querySelector('#homeTx .tx-name').textContent === 'Tesco Express', 'approved payment at top of list');
+    log(val('#homeSpent') === '£238.71spent', 'budget spend recalculated (' + val('#homeSpent') + ')');
+
+    // see all
+    const n0 = d.querySelectorAll('#homeTx .tx').length;
+    click('#seeAll'); await sleep(120);
+    const n1 = d.querySelectorAll('#homeTx .tx').length;
+    log(n1 > n0, 'see all expands (' + n0 + ' -> ' + n1 + ')');
+    click('#seeAll'); await sleep(120);
+
+    // budget: add a bill -> recompute
+    click('.tab[data-tab="budget"]'); await sleep(150);
+    click('#seg button[data-seg="bills"]'); await sleep(120);
+    log(d.querySelectorAll('#budList .tx').length === 5, 'bills segment lists 4 Direct Debits + 1 standing order (got ' + d.querySelectorAll('#budList .tx').length + ')');
+    const beforeBills = num('#budBills'), beforeAvail = num('#budAvail'), potSum = beforeBills + beforeAvail;
+    click('#segAdd'); await sleep(300);
+    d.querySelector('#fName').value = 'Netflix'; d.querySelector('#fAmt').value = '10.99'; d.querySelector('#fDay').value = '20';
+    click('#fSave'); await sleep(300);
+    log(Math.abs(num('#budBills') - 243.99) < 0.01, 'adding a bill sets £10.99 more aside (' + num('#budBills') + ')');
+    log(Math.abs(num('#budAvail') - 1701.76) < 0.01, 'available drops to £1,701.76 (' + num('#budAvail') + ')');
+    log(Math.abs(num('#budBills') + num('#budAvail') - potSum) < 0.01, 'total in account unchanged by adding a bill');
+    const nf = [...d.querySelectorAll('#budList .tx')].find(x => x.textContent.includes('Netflix'));
+    nf.click(); await sleep(300);
+    d.querySelector('#fAmt').value = '20.99';
+    click('#fSave'); await sleep(300);
+    log(Math.abs(num('#budBills') - 253.99) < 0.01, 'editing a bill recalculates (' + num('#budBills') + ')');
+    log(Math.abs(num('#budAvail') - 1691.76) < 0.01, 'available follows the edit (' + num('#budAvail') + ')');
+    [...d.querySelectorAll('#budList .tx')].find(x => x.textContent.includes('Netflix')).click(); await sleep(300);
+    click('#fDel'); await sleep(300);
+    log(Math.abs(num('#budBills') - 233.00) < 0.01, 'removing the bill restores the pot (' + num('#budBills') + ')');
+    log(Math.abs(num('#budAvail') - 1712.75) < 0.01, 'available restored to £1,712.75 (' + num('#budAvail') + ')');
+    // 3-month view
+    log(d.querySelectorAll('#months .month').length === 5, 'next 3 months shows 5 months (3 past + 2 projected)');
+    log([...d.querySelectorAll('#months .month')].some(m => m.textContent.includes('projected')), 'projected months labelled');
+
+    // pay: search + flow
+    click('.tab[data-tab="pay"]'); await sleep(150);
+    const input = d.querySelector('#paySearch'); input.value = 'amina'; input.dispatchEvent(new Event('input', { bubbles: true })); await sleep(120);
+    log(d.querySelectorAll('#payees .rowitem').length === 1, 'payee search filters');
+    d.querySelector('#payees .rowitem').click(); await sleep(350);
+    [...d.querySelectorAll('#sheet [data-k]')].find(b => b.dataset.k === '2').click();
+    [...d.querySelectorAll('#sheet [data-k]')].find(b => b.dataset.k === '5').click();
+    click('#payNext'); await sleep(300); click('#payGo'); await sleep(1900);
+    log(d.querySelector('#sheet').textContent.includes('Payment sent'), 'payment completes after Face ID');
+    click('#sheet [data-close]'); await sleep(350);
+
+    // to card
+    click('.tab[data-tab="home"]'); await sleep(150);
+    click('[data-act="toCard"]'); await sleep(350);
+    [...d.querySelectorAll('#sheet [data-k]')].find(b => b.dataset.k === '5').click();
+    [...d.querySelectorAll('#sheet [data-k]')].find(b => b.dataset.k === '0').click();
+    click('#toCardGo'); await sleep(400);
+    log(Math.abs(num('#homeBills') - 183.00) < 0.01, 'transfer to card takes £50 from bills pot (' + num('#homeBills') + ')');
+    log(Math.abs(num('#homeAvail') - 1737.75) < 0.01, 'and adds it to available (' + num('#homeAvail') + ')');
+
+    // standing order
+    click('.tab[data-tab="pay"]'); await sleep(150);
+    click('[data-act="newSO"]'); await sleep(300);
+    d.querySelector('#sTo').value = 'Amina Wanjiku'; d.querySelector('#sName').value = 'Savings'; d.querySelector('#sAmt').value = '25'; d.querySelector('#sDay').value = '5';
+    click('#sSave'); await sleep(350);
+    log([...d.querySelectorAll('#scheduled .rowitem')].some(x => x.textContent.includes('Savings')), 'standing order added to Pay');
+    log(Math.abs(num('#homeBills') - 208.00) < 0.01, 'standing order set aside from bills pot (' + num('#homeBills') + ')');
+
+    // cards: toggle to virtual, reveal, rotate, freeze
+    click('.tab[data-tab="cards"]'); await sleep(150);
+    d.querySelector('#cardToggle button[data-card="virtual"]').click(); await sleep(150);
+    log(d.querySelector('#cardVisual').classList.contains('virtual'), 'virtual card shown');
+    log(val('#cardNum').endsWith('7712'), 'virtual card number shown (' + val('#cardNum') + ')');
+    click('[data-act="reveal"]'); await sleep(300);
+    log(d.querySelector('#sheet').textContent.includes('5188 2241 9036 7712'), 'virtual card details revealed');
+    click('#sheet #rvCvcBtn'); await sleep(100);
+    log(d.querySelector('#rvCvc').textContent === '418', 'CVC revealed');
+    click('#sheet [data-close]'); await sleep(350);
+    click('[data-act="rotate"]'); await sleep(300);
+    click('#rotGo'); await sleep(450);
+    log(!d.querySelector('#cardNum').textContent.includes('7712'), 'rotate generates a new virtual card number');
+    d.querySelector('#cardToggle button[data-card="physical"]').click(); await sleep(150);
+    log(d.querySelector('#cardNum').textContent.includes('4417'), 'physical card unaffected by rotate');
+    click('#freezeBtn'); await sleep(150);
+    log(d.querySelector('#cardVisual').classList.contains('frozen'), 'freeze physical card');
+    d.querySelector('#cardToggle button[data-card="virtual"]').click(); await sleep(120);
+    log(!d.querySelector('#cardVisual').classList.contains('frozen'), 'virtual card not frozen by freezing physical');
+    click('#freezeBtn'); await sleep(120);
+    click('[data-act="order"]'); await sleep(300);
+    click('#orderGo'); await sleep(450);
+    log(d.querySelector('#sheet').classList.contains('on') === false, 'replacement card order closes sheet');
+
+    // more
+    click('.tab[data-tab="more"]'); await sleep(150);
+    click('[data-act="personal"]'); await sleep(300);
+    const body = d.querySelector('#sheet').textContent;
+    log(body.includes('134a Bethnal Green Road') && body.includes('3 September 1988') && body.includes('Charles Adam Muuo'), 'personal details correct');
+    click('#sheet [data-close]'); await sleep(350);
+
+    // notifications fired
+    click('#bell'); await sleep(300);
+    log(d.querySelector('#sheet').textContent.includes('Card payment approved'), 'notifications log the approved payment');
+    click('#sheet [data-close]'); await sleep(300);
+
+    // layout
+    const w = f.contentWindow, vw = w.innerWidth, vh = w.innerHeight;
+    log(d.scrollingElement.scrollWidth <= vw + 1, 'no horizontal overflow');
+    const bar = d.querySelector('#tabbar').getBoundingClientRect();
+    log(Math.abs(bar.bottom - vh) < 2, 'tab bar on bottom edge');
+  } catch (e) { log(false, 'exception: ' + e.message + ' @ ' + (e.stack || '').split('\n')[1]); }
+  const fails = out.filter(l => l.startsWith('FAIL')).length;
+  document.getElementById('out').textContent = out.join('\n') + '\n\n' + (fails ? fails + ' FAILED' : 'ALL PASSED');
+})();
+</script>
